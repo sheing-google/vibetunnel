@@ -752,32 +752,33 @@ export async function createApp(): Promise<AppInstance> {
     }
     // More precise npm package detection:
     // 1. Check if we're explicitly in an npm package structure
-    // 2. The file should be in node_modules/vibetunnel/lib/
+    // 2. The file should be in node_modules/vibetunnel/lib/ or node_modules/vibetunnel/dist/
     // 3. Or check for our specific package markers
     const isNpmPackage = (() => {
       // Most reliable: check if we're in node_modules/vibetunnel structure
-      if (__filename.includes(path.join('node_modules', 'vibetunnel', 'lib'))) {
+      // We check for just 'vibetunnel' to catch both lib and dist directories
+      if (__filename.includes(path.join('node_modules', 'vibetunnel'))) {
         return true;
       }
 
-      // Check for Windows path variant
-      if (__filename.includes('node_modules\\vibetunnel\\lib')) {
-        return true;
-      }
-
-      // Secondary check: if we're in a lib directory, verify it's actually an npm package
-      // by checking for the existence of package.json in the parent directory
-      if (path.basename(__dirname) === 'lib') {
-        const parentDir = path.dirname(__dirname);
-        const packageJsonPath = path.join(parentDir, 'package.json');
+      // Secondary check: search upward for package.json with name 'vibetunnel'
+      let currentDir = __dirname;
+      // Search up to 3 levels up (server -> dist -> vibetunnel)
+      for (let i = 0; i < 4; i++) {
+        const packageJsonPath = path.join(currentDir, 'package.json');
         try {
-          const packageJson = require(packageJsonPath);
-          // Verify this is actually our package
-          return packageJson.name === 'vibetunnel';
+          if (fs.existsSync(packageJsonPath)) {
+            const packageJson = require(packageJsonPath);
+            if (packageJson.name === 'vibetunnel') {
+              return true;
+            }
+          }
         } catch {
-          // Not a valid npm package structure
-          return false;
+          // Ignore errors
         }
+        const parent = path.dirname(currentDir);
+        if (parent === currentDir) break; // Reached root
+        currentDir = parent;
       }
 
       return false;
@@ -789,7 +790,12 @@ export async function createApp(): Promise<AppInstance> {
       // When globally installed, we need to find the package root
       let packageRoot = __dirname;
 
-      // If we're in the dist directory, go up one level
+      // If we're in the dist/server directory, go up one level to dist
+      if (path.basename(packageRoot) === 'server') {
+        packageRoot = path.dirname(packageRoot);
+      }
+
+      // If we're in the dist directory, go up one level to root
       if (path.basename(packageRoot) === 'dist') {
         packageRoot = path.dirname(packageRoot);
       }
