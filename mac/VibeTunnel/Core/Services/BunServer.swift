@@ -202,6 +202,10 @@ final class BunServer {
         // Add Node.js V8 memory options first
         var vibetunnelArgs = ["--port", String(port), "--bind", bindAddress]
 
+        // Pass the static files path via command line argument to ensure it is respected
+        // This fixes an issue where environment variables might not be propagated correctly to the SEA binary
+        vibetunnelArgs.append(contentsOf: ["--public-path", staticPath])
+
         // Add authentication flags based on configuration
         let authConfig = AuthConfig.current()
         self.logger.info("Configuring authentication mode: \(authConfig.mode)")
