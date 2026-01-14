@@ -139,6 +139,8 @@ interface Config {
   ngrokRegion: string | null;
   // Cloudflare tunnel configuration
   enableCloudflare: boolean;
+  // Public path override (for macOS app bundle)
+  publicPath: string | null;
 }
 
 // Show help message
@@ -177,6 +179,7 @@ Tunnel Options:
   --ngrok-domain <dom>  Custom ngrok domain (requires paid plan)
   --ngrok-region <reg>  Ngrok region (us, eu, ap, au, sa, jp, in)
   --cloudflare          Enable Cloudflare tunnel (Quick Tunnel)
+  --public-path <path>  Override static files path (used by macOS app)
 
 HQ Mode Options:
   --hq                  Run as HQ (headquarters) server
@@ -263,6 +266,7 @@ function parseArgs(): Config {
     ngrokRegion: null as string | null,
     // Cloudflare tunnel configuration
     enableCloudflare: false,
+    publicPath: null as string | null,
   };
 
   // Check for help flag first
@@ -348,6 +352,9 @@ function parseArgs(): Config {
       i++; // Skip the region value in next iteration
     } else if (args[i] === '--cloudflare') {
       config.enableCloudflare = true;
+    } else if (args[i] === '--public-path' && i + 1 < args.length) {
+      config.publicPath = args[i + 1];
+      i++; // Skip the path value in next iteration
     } else if (args[i].startsWith('--')) {
       // Unknown argument
       logger.error(`Unknown argument: ${args[i]}`);
@@ -745,7 +752,13 @@ export async function createApp(): Promise<AppInstance> {
   // Serve static files with .html extension handling and caching headers
   // In production/bundled mode, use the package directory; in development, use cwd
   const getPublicPath = () => {
-    // First check if BUILD_PUBLIC_PATH is set (used by Mac app bundle)
+    // First check if publicPath was passed via CLI (highest priority)
+    if (config.publicPath) {
+      logger.info(`Using CLI public path: ${config.publicPath}`);
+      return config.publicPath;
+    }
+
+    // Then check if BUILD_PUBLIC_PATH is set (legacy Mac app bundle support)
     if (process.env.BUILD_PUBLIC_PATH) {
       logger.info(`Using BUILD_PUBLIC_PATH: ${process.env.BUILD_PUBLIC_PATH}`);
       return process.env.BUILD_PUBLIC_PATH;
