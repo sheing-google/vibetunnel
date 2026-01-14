@@ -313,19 +313,21 @@ export class MobileActionBar extends LitElement {
       showSlashCommands: this.showSlashCommands,
     });
 
-    const dynamicStyle =
+    const bottomStyle =
       this.keyboardVisible && this.keyboardHeight > 0
-        ? `bottom: ${this.keyboardHeight + 16}px; left: 50%; transform: translateX(-50%);`
-        : `bottom: calc(env(safe-area-inset-bottom, 16px) + 16px); left: 50%; transform: translateX(-50%);`;
+        ? `bottom: ${this.keyboardHeight + 16}px;`
+        : `bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);`;
 
     return html`
       <!-- Mobile Action Bar -->
       <div 
-        class="fixed transition-all duration-300 ${this.isExpanded ? 'scale-105' : 'scale-100'}"
-        style="${dynamicStyle} z-index: 1100; position: fixed !important;"
+        class="fixed left-0 right-0 flex justify-center pointer-events-none transition-all duration-300"
+        style="${bottomStyle} z-index: 1100; position: fixed !important;"
       >
         <!-- Primary Actions (Always Visible) -->
-        <div class="bg-bg/90 backdrop-blur-lg border border-border/50 rounded-2xl shadow-2xl p-2 max-w-sm mx-auto">
+        <div class="pointer-events-auto transition-transform duration-300 ${
+          this.isExpanded ? 'scale-105' : 'scale-100'
+        } bg-bg/90 backdrop-blur-lg border border-border/50 rounded-2xl shadow-2xl p-2 max-w-[calc(100vw-32px)]">
           <div class="flex items-center gap-2">
             ${this.primaryActions.map(
               (button) => html`
