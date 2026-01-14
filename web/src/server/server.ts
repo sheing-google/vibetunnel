@@ -810,6 +810,18 @@ export async function createApp(): Promise<AppInstance> {
 
       // Fallback: try going up from the bundled CLI location
       // The bundled CLI might be in node_modules/vibetunnel/dist/
+
+      // Better fallback for macOS app bundle structure:
+      // In the macOS app, __dirname might be in Contents/MacOS/ (where the binary is)
+      // Resources are at Contents/Resources/web/public/
+      const macResourcesPath = path.join(__dirname, '..', 'Resources', 'web', 'public');
+      const macIndexPath = path.join(macResourcesPath, 'index.html');
+
+      if (require('fs').existsSync(macIndexPath)) {
+        logger.info(`Detected macOS app bundle structure, serving from: ${macResourcesPath}`);
+        return macResourcesPath;
+      }
+
       return path.join(__dirname, '..', 'public');
     } else {
       // In development mode, use current working directory

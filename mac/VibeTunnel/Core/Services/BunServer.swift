@@ -269,7 +269,13 @@ final class BunServer {
             }
             .joined(separator: " ")
 
+        // Escape static path for shell
+        let escapedStaticPath = staticPath.replacingOccurrences(of: "'", with: "'\\''")
+
         let vibetunnelCommand = """
+        # Explicitly export BUILD_PUBLIC_PATH to ensure it persists in zsh
+        export BUILD_PUBLIC_PATH='\(escapedStaticPath)'
+
         # Start vibetunnel in background
         '\(binaryPath)' \(escapedArgs) &
         VIBETUNNEL_PID=$!
