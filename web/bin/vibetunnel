@@ -1,4 +1,16 @@
 #!/usr/bin/env node
 
-// Start the CLI - it handles all command routing including 'fwd'
-require('../dist/vibetunnel-cli');
+const { spawn } = require('child_process');
+const path = require('path');
+
+const cliPath = path.join(__dirname, '../dist/vibetunnel-cli');
+const packageDir = path.join(__dirname, '..');
+
+const child = spawn(process.execPath, [cliPath, ...process.argv.slice(2)], {
+  stdio: 'inherit',
+  cwd: packageDir
+});
+
+child.on('exit', (code) => {
+  process.exit(code || 0);
+});
