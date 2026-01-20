@@ -1150,6 +1150,7 @@ Created with ❤️ by:
 - [@steipete](https://steipete.com/) - Peter Steinberger
 - [@hjanuschka](https://x.com/hjanuschka) - Helmut Januschka
 - [@manuelmaly](https://x.com/manuelmaly) - Manuel Maly
+- John Doe
 
 ## License
 
